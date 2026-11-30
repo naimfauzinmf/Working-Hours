@@ -181,6 +181,16 @@ button.row:active{background:var(--card2)}
 #blackRow{margin-top:10px}
 
 /* ---------- Sign in ---------- */
+#pwF{padding:14px 16px 16px;border-bottom:1px solid var(--line)}
+#pwF[hidden]{display:none}
+#pwF input{display:block;width:100%;margin:0 0 10px;padding:13px 14px;border-radius:12px;border:0;background:var(--card2);color:var(--tx);font-size:17px;font-family:inherit}
+#pwF input[hidden]{display:none}
+#pwF input::placeholder{color:var(--mut)}
+#pwF input:focus{outline:2px solid var(--hi);outline-offset:0}
+#pwF button{display:block;width:100%;border:0;border-radius:14px;min-height:50px;font-size:17px;font-weight:600;color:var(--ink);background:var(--amber)}
+#pwF button:disabled{opacity:.5}
+#pwM{color:var(--mut);font-size:15px;text-align:center}
+#pwM:not(:empty){padding:12px 16px}
 #auth{display:none;padding-top:8vh}
 #auth .brand{display:block;width:180px;height:auto;margin:0 auto 10px;color:var(--tx)}
 #auth .tagline{text-align:center;color:var(--mut);font-size:16px;margin:0 0 26px}
@@ -276,6 +286,15 @@ button.row:active{background:var(--card2)}
 <div class="grp">
 <button type="button" class="row" id="nmB"><span data-t="name"></span><span class="val" id="nmV"></span></button>
 <div class="row"><span data-t="email"></span><span class="val" id="emV"></span></div>
+<button type="button" class="row" id="pwB" aria-expanded="false" aria-controls="pwF" data-t="changePw"></button>
+<form id="pwF" hidden>
+<input type="email" id="pwU" autocomplete="username" hidden>
+<input type="password" id="pw0" autocomplete="current-password" data-tp="curPw" data-ta="curPw">
+<input type="password" id="pw1" autocomplete="new-password" data-tp="newPw" data-ta="newPw">
+<input type="password" id="pw2" autocomplete="new-password" data-tp="newPw2" data-ta="newPw2">
+<button type="submit" id="pwOk" data-t="savePw"></button>
+</form>
+<div id="pwM" role="status"></div>
 <button type="button" class="row danger" id="out" data-t="signOut"></button>
 </div></div>
 </div>
@@ -302,6 +321,7 @@ en:{tagline:'Track your work hours',signInTitle:'Sign in',email:'Email',password
  retrying:'Not synced yet — retrying',offlineSave:'Offline — will sync when back',offlineCopy:'Offline — showing saved copy',loadFail:'Could not load from server',local:'Not connected — this device only',
  settings:'Settings',language:'Language',theme:'Theme',system:'System',light:'Light',dark:'Dark',trueBlack:'True black',
  account:'Account',name:'Name',signOut:'Sign Out',askName:'What should we call you?',notSet:'Not set',
+ changePw:'Change password',curPw:'Current password',newPw:'New password',newPw2:'New password again',savePw:'Save new password',pwFill:'Fill in all three boxes.',pwShort:'Use at least 6 characters for the new password.',pwDiff:'The two new passwords do not match.',pwSame:'Choose a password different from the current one.',pwWrong:'The current password is wrong.',pwSaving:'Saving…',pwDone:'Password changed. Other devices need to sign in again.',pwDoneOnly:'Password changed, but other devices could not be signed out.',pwNet:'Could not reach the server. Check your connection and try again.',
  needEmailPw:'Enter your email and password.',needPw6:'Enter an email and a password of at least 6 characters.',signingIn:'Signing in…',creating:'Creating account…',checkEmail:'Account created. Check your email to confirm, then sign in.',other:'Bahasa Melayu'},
 ms:{tagline:'Jejak jam kerja anda',signInTitle:'Log masuk',email:'E-mel',password:'Kata laluan',signIn:'Log Masuk',createAccount:'Daftar Akaun',
  morning:'Selamat pagi',afternoon:'Selamat petang',evening:'Selamat malam',ofGoal:'daripada {g} minggu ini',balanceSfx:'baki',arrive:'Masuk',leave:'Keluar',
@@ -312,6 +332,7 @@ ms:{tagline:'Jejak jam kerja anda',signInTitle:'Log masuk',email:'E-mel',passwor
  retrying:'Belum disegerak — cuba lagi',offlineSave:'Tiada talian — akan segerak nanti',offlineCopy:'Tiada talian — salinan tersimpan',loadFail:'Tak dapat muat dari server',local:'Tak bersambung — peranti ini sahaja',
  settings:'Tetapan',language:'Bahasa',theme:'Tema',system:'Sistem',light:'Cerah',dark:'Gelap',trueBlack:'Hitam penuh',
  account:'Akaun',name:'Nama',signOut:'Log Keluar',askName:'Nak dipanggil apa?',notSet:'Belum diisi',
+ changePw:'Tukar kata laluan',curPw:'Kata laluan semasa',newPw:'Kata laluan baharu',newPw2:'Ulang kata laluan baharu',savePw:'Simpan kata laluan baharu',pwFill:'Isi ketiga-tiga ruang.',pwShort:'Guna sekurang-kurangnya 6 aksara untuk kata laluan baharu.',pwDiff:'Kata laluan baharu tak sama.',pwSame:'Pilih kata laluan yang lain daripada yang semasa.',pwWrong:'Kata laluan semasa salah.',pwSaving:'Sedang simpan…',pwDone:'Kata laluan dah ditukar. Peranti lain perlu log masuk semula.',pwDoneOnly:'Kata laluan dah ditukar, tapi peranti lain tak dapat dilog keluar.',pwNet:'Tak dapat hubungi server. Semak talian dan cuba lagi.',
  needEmailPw:'Masukkan e-mel dan kata laluan.',needPw6:'Masukkan e-mel dan kata laluan sekurang-kurangnya 6 aksara.',signingIn:'Sedang log masuk…',creating:'Sedang daftar…',checkEmail:'Akaun didaftar. Semak e-mel untuk sahkan, kemudian log masuk.',other:'English'}
 };
 var LANG=ls('kala_lang')||((navigator.language||'').toLowerCase().indexOf('ms')===0?'ms':'en');
@@ -323,6 +344,7 @@ function applyLang(){
  document.documentElement.lang=LANG;
  var a=document.querySelectorAll('[data-t]');for(var i=0;i<a.length;i++)a[i].textContent=t(a[i].getAttribute('data-t'));
  a=document.querySelectorAll('[data-tp]');for(i=0;i<a.length;i++)a[i].placeholder=t(a[i].getAttribute('data-tp'));
+ a=document.querySelectorAll('[data-ta]');for(i=0;i<a.length;i++)a[i].setAttribute('aria-label',t(a[i].getAttribute('data-ta')));
  $('gear').setAttribute('aria-label',t('settings'));$('prev').setAttribute('aria-label',t('prevWeek'));$('next').setAttribute('aria-label',t('nextWeek'));$('wkB').setAttribute('aria-label',t('chooseWeek'));
  $('authLang').textContent=t('other');
  segSel('segL',LANG);sy(lastWarn);greet();acct();if($('main').style.display!=='none')render();
@@ -456,6 +478,38 @@ function setupAuth(){
  document.addEventListener('visibilitychange',function(){if(!document.hidden)pull()});
  window.addEventListener('online',function(){flush();pull()});
 }
+
+/* ===== Change password: checks the current one, saves the new one, then signs out other devices ===== */
+var pwBusy=false;
+function pwShow(on){
+ $('pwF').hidden=!on;$('pwB').setAttribute('aria-expanded',on?'true':'false');
+ $('pw0').value=$('pw1').value=$('pw2').value='';$('pwU').value=myEmail;$('pwM').textContent='';
+}
+$('pwB').onclick=function(){if(!pwBusy)pwShow($('pwF').hidden)};
+$('pwF').onsubmit=function(e){
+ e.preventDefault();if(pwBusy||!uid||!sb)return;
+ var a=$('pw0').value,b=$('pw1').value,c=$('pw2').value;
+ function say(s){$('pwM').textContent=s}
+ function why(er,first){
+  if(first&&er.code==='invalid_credentials'||first&&/invalid login/i.test(er.message||''))return t('pwWrong');
+  if(er.code==='same_password')return t('pwSame');
+  if(er.name==='AuthRetryableFetchError')return t('pwNet');
+  return er.message||t('pwNet');
+ }
+ function end(s,ok){pwBusy=false;$('pwOk').disabled=false;if(ok)pwShow(false);say(s)}
+ if(!a||!b||!c){say(t('pwFill'));return}
+ if(b.length<6){say(t('pwShort'));return}
+ if(b!==c){say(t('pwDiff'));return}
+ if(a===b){say(t('pwSame'));return}
+ pwBusy=true;$('pwOk').disabled=true;say(t('pwSaving'));
+ sb.auth.signInWithPassword({email:myEmail,password:a}).then(function(r){
+  if(r.error){end(why(r.error,true));return}
+  return sb.auth.updateUser({password:b}).then(function(u){
+   if(u.error){end(why(u.error,false));return}
+   return sb.auth.signOut({scope:'others'}).then(function(o){end(t(o&&o.error?'pwDoneOnly':'pwDone'),true)},function(){end(t('pwDoneOnly'),true)});
+  });
+ }).catch(function(){end(t('pwNet'))});
+};
 
 /* ===== Time helpers ===== */
 function pad(n){return(n<10?'0':'')+n}
@@ -660,8 +714,8 @@ $('cG').onclick=function(e){var b=e.target.closest('[data-w]');if(!b)return;view
 $('cToday').onclick=function(){view=monday(new Date());closeSheets();render()};
 
 /* ===== Settings panel (slides in from the right) ===== */
-function openSet(){closeSheets();acct();$('set').scrollTop=0;$('set').classList.add('open');document.body.classList.add('lock');setTimeout(function(){$('setX').focus()},60)}
-function closeSet(){if(!$('set').classList.contains('open'))return;$('set').classList.remove('open');document.body.classList.remove('lock');$('gear').focus()}
+function openSet(){closeSheets();acct();if(!pwBusy)pwShow(false);$('set').scrollTop=0;$('set').classList.add('open');document.body.classList.add('lock');setTimeout(function(){$('setX').focus()},60)}
+function closeSet(){if(!$('set').classList.contains('open'))return;$('set').classList.remove('open');document.body.classList.remove('lock');if(!pwBusy)pwShow(false);$('gear').focus()}
 $('gear').onclick=openSet;$('setX').onclick=closeSet;
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){if(openSheet)closeSheets();else closeSet()}});
 $('segL').onclick=function(e){var b=e.target.closest('button');if(b)setLang(b.getAttribute('data-v'))};
@@ -704,12 +758,12 @@ document.addEventListener('touchend',function(){
 if(/[?&]r=\d+/.test(location.search)&&history.replaceState)history.replaceState(null,'',location.pathname);
 
 /* ===== Automatic update: reload when a newer version is published ===== */
-var APPV='20261127184014';
+var APPV='20261130120343';
 function checkUpdate(){
- if(!/^\d+$/.test(APPV)||!window.fetch||openSheet)return;
+ if(!/^\d+$/.test(APPV)||!window.fetch||openSheet||pwBusy||!$('pwF').hidden)return;
  fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(x){
   var m=x.match(/var APPV='(\d+)'/);
-  if(m&&m[1]>APPV&&!Object.keys(pend).length)hardReload();
+  if(m&&m[1]>APPV&&!Object.keys(pend).length&&!pwBusy&&$('pwF').hidden)hardReload();
  }).catch(function(){});
 }
 document.addEventListener('visibilitychange',function(){if(!document.hidden){greet();checkUpdate()}});
