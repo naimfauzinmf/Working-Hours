@@ -94,6 +94,7 @@ button:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
 .mid.fri small{color:var(--hi);font-weight:600}
 .bl{text-align:right;font-size:13px;font-weight:600;white-space:nowrap}
 .bl.e{color:var(--mut);font-weight:400}
+.dn em{display:block;font-style:normal;color:var(--hi);font-size:11px;font-weight:600;margin-top:1px;white-space:nowrap}
 .lv{grid-column:2/5;border:0;border-radius:10px;min-height:36px;background:var(--card2);font-size:14px;font-weight:600;color:var(--hi)}
 
 #toast{position:fixed;left:50%;bottom:calc(var(--safeB) + 18px);transform:translate(-50%,20px);max-width:calc(100% - 32px);background:var(--tx);color:var(--bg);font-size:15px;padding:10px 16px;border-radius:14px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:40;text-align:center}
@@ -135,6 +136,8 @@ body.ptrback .wrapA{transition:transform .25s ease}
 .wh .pad{height:72px}
 .wh .it{height:36px;line-height:36px;font-size:22px;scroll-snap-align:center;cursor:pointer}
 #dsReset{display:block;margin:10px auto 0;border:0;background:none;color:var(--bad);font-size:16px;min-height:44px;padding:0 16px}
+#alHalf{margin-top:8px}
+#halfNote{text-align:center;color:var(--mut);font-size:13px;margin:8px 0 -4px}
 #dsLeave{text-align:center;color:var(--mut);font-size:16px;padding:34px 0 30px}
 #dsLeave b{display:block;color:var(--tx);font-size:22px;margin-bottom:4px}
 #dsLeave.ph{padding:18px 0 10px}
@@ -251,6 +254,8 @@ button.row:active{background:var(--card2)}
 <div class="grab"></div>
 <div class="shTop"><button type="button" id="dsX" data-t="cancel"></button><b id="dsT"></b><button type="button" id="dsOk" data-t="done"></button></div>
 <div class="seg" id="dsType"><button type="button" data-v="" data-t="work"></button><button type="button" data-v="mc">MC</button><button type="button" data-v="al">AL</button><button type="button" data-v="ph">PH</button></div>
+<div class="seg" id="alHalf" hidden><button type="button" data-v="" data-t="fullDay"></button><button type="button" data-v="am" data-t="halfAm"></button><button type="button" data-v="pm" data-t="halfPm"></button></div>
+<div id="halfNote" hidden></div>
 <div id="dsWork">
 <div class="flds"><button type="button" class="fld" data-f="in"><small data-t="arrive"></small><b id="fIn">--:--</b></button><button type="button" class="fld" data-f="out"><small data-t="leave"></small><b id="fOut">--:--</b></button></div>
 <div class="wheels"><div class="wh" id="wH"></div><div class="wh" id="wM"></div><div class="wh" id="wP"></div></div>
@@ -305,7 +310,7 @@ button.row:active{background:var(--card2)}
 var SUPABASE_URL='https://qiugsuydkxppbcxxexxv.supabase.co';
 var SUPABASE_ANON_KEY='sb_publishable_yYvjJwn99QNyZLkYI5PGjQ_yjWfUUVf';
 /* ========================================================= */
-var started=false,STD=540,GOAL=STD*5,S={days:{}},pend={},uid=null,sb=null,busy={},retryT=null,myEmail='';
+var started=false,STD=540,HALF=270,GOAL=STD*5,S={days:{}},pend={},uid=null,sb=null,busy={},retryT=null,myEmail='';
 var CONFIGURED=/^https:\/\//.test(SUPABASE_URL)&&SUPABASE_ANON_KEY.length>20&&window.supabase;
 function $(i){return document.getElementById(i)}
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
@@ -315,7 +320,7 @@ var TX={
 en:{tagline:'Track your work hours',signInTitle:'Sign in',email:'Email',password:'Password',signIn:'Sign In',createAccount:'Create Account',
  morning:'Good morning',afternoon:'Good afternoon',evening:'Good evening',ofGoal:'of {g} this week',balanceSfx:'balance',arrive:'Arrive',leave:'Leave',
  suggested:'Suggested {t}',arriveFirst:'Arrive first',thisWeek:'This week',lastWeek:'Last week',nextWeek:'Next week',prevWeek:'Previous week',chooseWeek:'Choose a week',
- work:'Work',cancel:'Cancel',done:'Done',resetIn:'Reset arrive time',resetOut:'Reset leave time',counted9:'Counted as 9 hours',mc:'Medical leave',al:'Annual leave',ph:'Public holiday',phAsk:'Which public holiday?',phEg:'e.g. Hari Merdeka',phNeed:'Enter the holiday name first.',goThisWeek:'Go to this week',
+ work:'Work',cancel:'Cancel',done:'Done',resetIn:'Reset arrive time',resetOut:'Reset leave time',counted9:'Counted as 9 hours',fullDay:'Full day',halfAm:'Half · AM',halfPm:'Half · PM',halfTag:'½ AL {p}',halfNote:'4.5 h leave counted. Add the hours you worked.',mc:'Medical leave',al:'Annual leave',ph:'Public holiday',phAsk:'Which public holiday?',phEg:'e.g. Hari Merdeka',phNeed:'Enter the holiday name first.',goThisWeek:'Go to this week',
  h:'h',m:'m',days:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],months:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],monthsL:['January','February','March','April','May','June','July','August','September','October','November','December'],locale:'en-GB',
  already:'Already arrived at {t}. Tap the time to change it.',arrivalRec:'Arrived {t}',leaveRec:'Left {t}',noArrival:'Left {t} — add your arrive time too',saved:'Saved',
  retrying:'Not synced yet — retrying',offlineSave:'Offline — will sync when back',offlineCopy:'Offline — showing saved copy',loadFail:'Could not load from server',local:'Not connected — this device only',
@@ -326,7 +331,7 @@ en:{tagline:'Track your work hours',signInTitle:'Sign in',email:'Email',password
 ms:{tagline:'Jejak jam kerja anda',signInTitle:'Log masuk',email:'E-mel',password:'Kata laluan',signIn:'Log Masuk',createAccount:'Daftar Akaun',
  morning:'Selamat pagi',afternoon:'Selamat petang',evening:'Selamat malam',ofGoal:'daripada {g} minggu ini',balanceSfx:'baki',arrive:'Masuk',leave:'Keluar',
  suggested:'Cadangan {t}',arriveFirst:'Tekan Masuk dulu',thisWeek:'Minggu ini',lastWeek:'Minggu lepas',nextWeek:'Minggu depan',prevWeek:'Minggu sebelum',chooseWeek:'Pilih minggu',
- work:'Kerja',cancel:'Batal',done:'Siap',resetIn:'Kosongkan masa masuk',resetOut:'Kosongkan masa keluar',counted9:'Dikira 9 jam',mc:'Cuti sakit',al:'Cuti tahunan',ph:'Cuti umum',phAsk:'Cuti umum apa?',phEg:'cth. Hari Merdeka',phNeed:'Isi nama cuti dulu.',goThisWeek:'Ke minggu ini',
+ work:'Kerja',cancel:'Batal',done:'Siap',resetIn:'Kosongkan masa masuk',resetOut:'Kosongkan masa keluar',counted9:'Dikira 9 jam',fullDay:'Sehari',halfAm:'Separuh · Pagi',halfPm:'Separuh · Petang',halfTag:'½ AL {p}',halfNote:'Cuti 4.5 jam dikira. Isi masa anda bekerja.',mc:'Cuti sakit',al:'Cuti tahunan',ph:'Cuti umum',phAsk:'Cuti umum apa?',phEg:'cth. Hari Merdeka',phNeed:'Isi nama cuti dulu.',goThisWeek:'Ke minggu ini',
  h:'j',m:'m',days:['Isn','Sel','Rab','Kha','Jum','Sab','Ahd'],months:['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogo','Sep','Okt','Nov','Dis'],monthsL:['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'],locale:'ms-MY',
  already:'Dah masuk pada {t}. Tekan masa untuk ubah.',arrivalRec:'Masuk {t}',leaveRec:'Keluar {t}',noArrival:'Keluar {t} — isi juga masa masuk',saved:'Disimpan',
  retrying:'Belum disegerak — cuba lagi',offlineSave:'Tiada talian — akan segerak nanti',offlineCopy:'Tiada talian — salinan tersimpan',loadFail:'Tak dapat muat dari server',local:'Tak bersambung — peranti ini sahaja',
@@ -369,7 +374,10 @@ if(mq){if(mq.addEventListener)mq.addEventListener('change',applyTheme);else if(m
 function segSel(id,v){var b=$(id).querySelectorAll('button');for(var i=0;i<b.length;i++)b[i].setAttribute('aria-pressed',b[i].getAttribute('data-v')===v?'true':'false')}
 
 /* ===== Data =====
-   A day is {in:'HH:MM', out:'HH:MM'} or {type:'mc'|'al'} (stored as "MC"/"AL" in the arrive column) */
+   A day is {in:'HH:MM', out:'HH:MM'} or {type:'mc'|'al'} (stored as "MC"/"AL" in the arrive column).
+   A half-day AL is {type:'al', half:'am'|'pm', in, out}: 4.5 h of leave plus the hours worked,
+   stored as "AL-AM@HH:MM" (or just "AL-AM") in the arrive column and the leave time as usual. */
+function isHalf(e){return e&&e.type==='al'&&(e.half==='am'||e.half==='pm')}
 function ck(){return 'wh_'+(uid||'local')}
 function cache(){try{localStorage.setItem(ck(),JSON.stringify({days:S.days,pend:pend}))}catch(e){}}
 function loadCache(){S.days={};pend={};try{var o=JSON.parse(localStorage.getItem(ck())||'null');if(o){S.days=o.days||{};pend=o.pend||{}}}catch(e){}}
@@ -381,7 +389,7 @@ function writeDay(k){
  if(!sb||!uid||busy[k])return;
  busy[k]=true;
  var ver=pend[k],e=S.days[k],q;
- if(e&&(e.type||e.in||e.out))q=sb.from('work_days').upsert({user_id:uid,day:k,in_time:e.type?e.type.toUpperCase():(e.in||null),out_time:e.type?(e.type==='ph'?(e.name||null):null):(e.out||null),updated_at:new Date().toISOString()},{onConflict:'user_id,day'});
+ if(e&&(e.type||e.in||e.out))q=sb.from('work_days').upsert({user_id:uid,day:k,in_time:isHalf(e)?'AL-'+e.half.toUpperCase()+(e.in?'@'+e.in:''):e.type?e.type.toUpperCase():(e.in||null),out_time:isHalf(e)?(e.out||null):e.type?(e.type==='ph'?(e.name||null):null):(e.out||null),updated_at:new Date().toISOString()},{onConflict:'user_id,day'});
  else q=sb.from('work_days').delete().eq('user_id',uid).eq('day',k);
  q.then(function(res){
   busy[k]=false;
@@ -393,7 +401,7 @@ function writeDay(k){
 function flush(){for(var k in pend)writeDay(k)}
 function saveDay(k){
  var e=S.days[k];
- if(e){if(e.type){S.days[k]=e.type==='ph'?{type:'ph',name:e.name||''}:{type:e.type}}else{if(!e.in)delete e.in;if(!e.out)delete e.out;delete e.type;if(!e.in&&!e.out)delete S.days[k]}}
+ if(e){if(isHalf(e)){var hx={type:'al',half:e.half};if(e.in)hx.in=e.in;if(e.out)hx.out=e.out;S.days[k]=hx}else if(e.type){S.days[k]=e.type==='ph'?{type:'ph',name:e.name||''}:{type:e.type}}else{if(!e.in)delete e.in;if(!e.out)delete e.out;delete e.type;if(!e.in&&!e.out)delete S.days[k]}}
  pend[k]=(pend[k]||0)+1;cache();
  writeDay(k);
 }
@@ -407,7 +415,9 @@ function pull(){
   var srv={};
   (res.data||[]).forEach(function(r){
    var x={},it=(r.in_time||'').trim();
-   if(/^(MC|AL|PH)$/i.test(it)){x.type=it.toLowerCase();if(x.type==='ph')x.name=r.out_time||''}
+   var hm_=/^AL-(AM|PM)(?:@(\d\d:\d\d))?/i.exec(it);
+   if(hm_){x.type='al';x.half=hm_[1].toLowerCase();if(hm_[2])x.in=hm_[2];if(r.out_time)x.out=r.out_time.slice(0,5)}
+   else if(/^(MC|AL|PH)$/i.test(it)){x.type=it.toLowerCase();if(x.type==='ph')x.name=r.out_time||''}
    else{if(it)x.in=it.slice(0,5);if(r.out_time)x.out=r.out_time.slice(0,5)}
    if(x.type||x.in||x.out)srv[r.day]=x});
   for(var p in pend){if(S.days[p])srv[p]=S.days[p];else delete srv[p]}
@@ -526,16 +536,18 @@ function cls(m){return m>0?'pos':(m<0?'neg':'')}
 function dshort(d){return d.getDate()+' '+t('months')[d.getMonth()]}
 
 /* ===== Week maths =====
-   Each work day is 9 h. MC and AL count as 9 h. Friday suggests a leave time that brings the
+   Each work day is 9 h. MC and AL count as 9 h; a half-day AL counts 4.5 h and the other 4.5 h is worked. Friday suggests a leave time that brings the
    week to exactly 0; once Friday's leave is recorded it counts like any other day. */
 function weekCalc(mon){
  var tot=0,hrs=0,rec=null;
  for(var i=0;i<7;i++){
   var d=new Date(mon);d.setDate(mon.getDate()+i);var e=S.days[ds(d)]||{};
-  if(e.type){hrs+=STD;continue}
+  var half=isHalf(e);
+  if(e.type&&!half){hrs+=STD;continue}
+  var need=half?HALF:STD;if(half)hrs+=HALF;
   var a=tm(e.in),o=tm(e.out);
-  if(i===4&&a!==null&&o===null)rec=a+STD-tot;
-  if(a!==null&&o!==null){var w=o-a;if(w<0)w+=1440;hrs+=w;tot+=w-STD}
+  if(i===4&&a!==null&&o===null)rec=a+need-tot;
+  if(a!==null&&o!==null){var w=o-a;if(w<0)w+=1440;hrs+=w;tot+=w-need}
  }
  return {tot:tot,hrs:hrs,rec:rec};
 }
@@ -547,15 +559,16 @@ function render(){
  for(var i=0;i<7;i++){
   var d=new Date(view);d.setDate(view.getDate()+i);var k=ds(d),e=S.days[k]||{};
   if(i>4&&!e.in&&!e.out&&!e.type&&k!==td)continue;
-  var dn='<button type="button" class="dn" data-k="'+k+'" data-f="in"><b>'+DAYS[i]+'</b><i>'+pad(d.getDate())+'/'+pad(d.getMonth()+1)+'</i></button>';
-  if(e.type){
+  var half=isHalf(e),need=half?HALF:STD;
+  var dn='<button type="button" class="dn" data-k="'+k+'" data-f="in"><b>'+DAYS[i]+'</b><i>'+pad(d.getDate())+'/'+pad(d.getMonth()+1)+'</i>'+(half?'<em>'+t('halfTag',{p:e.half.toUpperCase()})+'</em>':'')+'</button>';
+  if(e.type&&!half){
    html+='<div class="day'+(k===td?' today':'')+'">'+dn+'<button type="button" class="lv" data-k="'+k+'" data-f="in">'+esc(e.type==='ph'&&e.name?e.name:t(e.type))+'</button><div class="bl e">9'+t('h')+'</div></div>';
    continue;
   }
   var a=tm(e.in),o=tm(e.out),bal='—',bc=' e',mid='',fri=false;
   if(i===4&&a!==null&&o===null&&c.rec!==null){mid=h12(c.rec);fri=true}
-  else if(a!==null)mid=h12(a+STD);
-  if(a!==null&&o!==null){var w=o-a;if(w<0)w+=1440;bal=dS(w-STD);bc=' '+cls(w-STD)}
+  else if(a!==null)mid=h12(a+need);
+  if(a!==null&&o!==null){var w=o-a;if(w<0)w+=1440;bal=dS(w-need);bc=' '+cls(w-need)}
   html+='<div class="day'+(k===td?' today':'')+'">'+dn+chip(k,'in',e.in)
   +'<div class="mid'+(fri?' fri':'')+'"><span aria-hidden="true">→</span>'+(mid?'<small>'+mid+'</small>':'')+'</div>'
   +chip(k,'out',e.out)+'<div class="bl'+bc+'">'+bal+'</div></div>';
@@ -581,14 +594,14 @@ function btnState(){
  var b=$('bB'),n=new Date();
  if(n.getDay()===5){
   var c=weekCalc(monday(n)),e=S.days[ds(n)]||{};
-  b.innerHTML=t('leave')+(e.out||e.type?'':'<small>'+(c.rec!==null?t('suggested',{t:h12(c.rec)}):t('arriveFirst'))+'</small>');
+  b.innerHTML=t('leave')+(e.out||(e.type&&!isHalf(e))?'':'<small>'+(c.rec!==null?t('suggested',{t:h12(c.rec)}):t('arriveFirst'))+'</small>');
  }else b.textContent=t('leave');
 }
 function toast(s){var m=$('toast');m.textContent=s;m.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){m.classList.remove('on')},2600)}
 function mark(f){
  var n=new Date(),k=ds(n);S.days[k]=S.days[k]||{};
  view=monday(n);
- if(S.days[k].type){delete S.days[k].type}
+ if(S.days[k].type&&!isHalf(S.days[k])){delete S.days[k].type}
  if(f==='in'&&S.days[k].in){render();toast(t('already',{t:h12(tm(S.days[k].in))}));return}
  S.days[k][f]=pad(n.getHours())+':'+pad(n.getMinutes());
  saveDay(k);render();
@@ -658,7 +671,10 @@ function dsFields(){
  $('dsReset').textContent=t(dField==='in'?'resetIn':'resetOut');
  $('dsReset').style.visibility=draft[dField]?'visible':'hidden';
  segSel('dsType',draft.type||'');
- $('dsWork').hidden=!!draft.type;$('dsLeave').hidden=!draft.type;
+ var half=draft.type==='al'&&!!draft.half;
+ $('alHalf').hidden=draft.type!=='al';segSel('alHalf',draft.half||'');
+ $('halfNote').hidden=!half;$('halfNote').textContent=t('halfNote');
+ $('dsWork').hidden=!!draft.type&&!half;$('dsLeave').hidden=!draft.type||half;
  if(draft.type)$('dsLeaveT').textContent=t(draft.type);
  $('phBox').hidden=draft.type!=='ph';$('dsLeaveT').hidden=draft.type==='ph';$('dsLeave').classList.toggle('ph',draft.type==='ph');
 }
@@ -666,20 +682,23 @@ function h24(m){m=((m%1440)+1440)%1440;return pad(Math.floor(m/60))+':'+pad(m%60
 function selField(f){
  dField=f;
  var v=draft[f];
- if(!v){var d=pd8(dKey),rec=d.getDay()===5?weekCalc(monday(d)).rec:null;v=f==='in'?'08:00':(rec!==null&&draft.in?h24(rec):(draft.in?h24(tm(draft.in)+STD):'17:00'))}
+ var half=draft.type==='al'&&!!draft.half,need=half?HALF:STD;
+ if(!v){var d=pd8(dKey),rec=d.getDay()===5?weekCalc(monday(d)).rec:null;v=f==='in'?(draft.half==='am'?'13:30':'08:00'):(rec!==null&&draft.in?h24(rec):(draft.in?h24(tm(draft.in)+need):(draft.half==='pm'?'12:30':'17:00')))}
  setWheels(v);dsFields();
 }
 function openDay(k,f){
- dKey=k;var e=S.days[k]||{};draft={in:e.in||'',out:e.out||'',type:e.type||'',name:e.name||''};
+ dKey=k;var e=S.days[k]||{};draft={in:e.in||'',out:e.out||'',type:e.type||'',half:e.half||'',name:e.name||''};
  $('phN').value=draft.name;$('phM').textContent='';
  $('dsT').textContent=pd8(k).toLocaleDateString(t('locale'),{weekday:'long',day:'numeric',month:'short'});
  dField=f||'in';dsFields();showSheet($('ds'));
- setTimeout(function(){if(!draft.type)selField(dField)},30);
+ setTimeout(function(){if(!draft.type||draft.half)selField(dField)},30);
 }
 document.querySelectorAll('.fld').forEach(function(b){b.onclick=function(){selField(b.getAttribute('data-f'))}});
 $('dsType').onclick=function(e){var b=e.target.closest('button');if(!b)return;draft.type=b.getAttribute('data-v');dsFields();
- if(!draft.type)setTimeout(function(){selField(dField)},30);
+ if(!draft.type||(draft.type==='al'&&draft.half))setTimeout(function(){selField(dField)},30);
  else if(draft.type==='ph'&&!$('phN').value.trim())setTimeout(function(){$('phN').focus()},60)};
+$('alHalf').onclick=function(e){var b=e.target.closest('button');if(!b)return;draft.half=b.getAttribute('data-v');dsFields();
+ if(draft.half)setTimeout(function(){selField(dField)},30)};
 $('phN').addEventListener('input',function(){$('phM').textContent=''});
 $('dsReset').onclick=function(){draft[dField]='';dsFields()};
 $('dsX').onclick=function(){closeSheets()};
@@ -687,7 +706,7 @@ $('dsOk').onclick=function(){
  var k=dKey,old=JSON.stringify(S.days[k]||{});
  /* a public holiday needs its name */
  if(draft.type==='ph'){var nm=$('phN').value.trim().slice(0,60);if(!nm){$('phM').textContent=t('phNeed');$('phN').focus();return}draft.name=nm}
- S.days[k]=draft.type?(draft.type==='ph'?{type:'ph',name:draft.name}:{type:draft.type}):{in:draft.in,out:draft.out};
+ S.days[k]=draft.type==='al'&&draft.half?{type:'al',half:draft.half,in:draft.in,out:draft.out}:draft.type?(draft.type==='ph'?{type:'ph',name:draft.name}:{type:draft.type}):{in:draft.in,out:draft.out};
  saveDay(k);closeSheets();render();
  if(old!==JSON.stringify(S.days[k]||{}))toast(t('saved'));
 };
